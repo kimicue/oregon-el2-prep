@@ -6,92 +6,98 @@
   <title>Oregon ELD & ESOL Practice Lab — English Learner II (512) Simulator</title>
   <style>
     :root {
-      --primary: #0b3c5d;
-      --primary-light: #1d5d8c;
-      --accent: #d97706;
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --border: #cbd5e1;
-      --text: #0f172a;
-      --muted: #475569;
-      --correct: #15803d;
-      --correct-bg: #dcfce7;
-      --wrong: #b91c1c;
-      --wrong-bg: #fee2e2;
-      --flag: #f59e0b;
+      --primary: #0f172a;
+      --primary-light: #38bdf8;
+      --primary-btn: #0284c7;
+      --accent: #f59e0b;
+      --bg: #0b1120;
+      --card: #1e293b;
+      --card-sub: #0f172a;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --correct: #4ade80;
+      --correct-bg: rgba(22, 101, 52, 0.35);
+      --wrong: #f87171;
+      --wrong-bg: rgba(153, 27, 27, 0.35);
+      --flag: #fbbf24;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
 
-    /* Pearson-style Top Header */
+    /* Dark Mode CBT Header */
     header {
-      background: var(--primary);
-      color: #fff;
-      padding: 12px 24px;
+      background: #020617;
+      color: var(--text);
+      padding: 14px 24px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      border-bottom: 4px solid #38bdf8;
+      border-bottom: 2px solid #1e293b;
     }
-    .exam-title { font-size: 1.1rem; font-weight: 700; letter-spacing: 0.2px; }
-    .exam-sub { font-size: 0.8rem; color: #bae6fd; margin-top: 2px; }
-    .header-controls { display: flex; align-items: center; gap: 16px; }
+    .exam-title { font-size: 1.1rem; font-weight: 700; color: #f8fafc; }
+    .exam-sub { font-size: 0.8rem; color: #38bdf8; margin-top: 2px; }
+    .header-controls { display: flex; align-items: center; gap: 12px; }
     .timer-box {
-      background: rgba(255,255,255,0.12);
+      background: #1e293b;
+      border: 1px solid var(--border);
       padding: 6px 14px;
       border-radius: 6px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       font-size: 1rem;
+      color: #38bdf8;
     }
     .btn {
       border: none;
       border-radius: 6px;
-      padding: 8px 14px;
+      padding: 9px 15px;
       font-weight: 600;
       cursor: pointer;
       font-size: 0.9rem;
       transition: 0.15s;
     }
-    .btn-primary { background: var(--primary-light); color: #fff; }
-    .btn-primary:hover { background: #14466b; }
-    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-primary { background: var(--primary-btn); color: #fff; }
+    .btn-primary:hover { background: #0369a1; }
+    .btn-accent { background: #d97706; color: #fff; }
     .btn-accent:hover { background: #b45309; }
-    .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--border); }
-    .btn-outline:hover { background: #e2e8f0; }
-    .btn-flag { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
-    .btn-flag.active { background: #f59e0b; color: #fff; }
+    .btn-outline { background: #1e293b; color: #e2e8f0; border: 1px solid var(--border); }
+    .btn-outline:hover { background: #334155; }
+    .btn-flag { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid #d97706; }
+    .btn-flag.active { background: #d97706; color: #fff; }
 
-    main { flex: 1; max-width: 1280px; width: 100%; margin: 20px auto; padding: 0 16px; }
+    main { flex: 1; max-width: 1280px; width: 100%; margin: 24px auto; padding: 0 16px; }
 
     /* Setup Screen */
     .setup-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 28px;
+      border-radius: 12px;
+      padding: 30px;
       max-width: 720px;
       margin: 20px auto;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
     }
-    .setup-card h2 { color: var(--primary); margin-bottom: 10px; }
-    .setup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0; }
-    .form-group label { display: block; font-size: 0.85rem; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+    .setup-card h2 { color: #f8fafc; margin-bottom: 10px; }
+    .setup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 22px 0; }
+    .form-group label { display: block; font-size: 0.85rem; font-weight: 700; color: #cbd5e1; margin-bottom: 6px; }
     .form-group select {
-      width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.95rem;
+      width: 100%; padding: 11px; border: 1px solid var(--border); border-radius: 6px;
+      font-size: 0.95rem; background: #0f172a; color: #f8fafc;
     }
     .status-pill {
-      display: inline-block; background: #e0f2fe; color: #0369a1;
-      padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; margin-bottom: 12px;
+      display: inline-block; background: rgba(56, 189, 248, 0.15); color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 5px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; margin-bottom: 14px;
     }
 
     /* Split CBT Workspace */
     .cbt-bar {
-      background: #e2e8f0;
-      padding: 10px 16px;
-      border-radius: 8px 8px 0 0;
+      background: #1e293b;
+      padding: 12px 18px;
+      border-radius: 10px 10px 0 0;
       border: 1px solid var(--border);
       border-bottom: none;
       display: flex;
@@ -105,7 +111,7 @@
       grid-template-columns: 1fr 1fr;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 0 0 8px 8px;
+      border-radius: 0 0 10px 10px;
       min-height: 460px;
     }
     @media (max-width: 850px) {
@@ -115,30 +121,30 @@
     .pane-left {
       padding: 24px;
       border-right: 1px solid var(--border);
-      background: #f8fafc;
+      background: #0f172a;
       overflow-y: auto;
     }
-    .pane-right { padding: 24px; overflow-y: auto; }
+    .pane-right { padding: 24px; overflow-y: auto; background: #1e293b; }
     .meta-tags { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
     .tag {
-      font-size: 0.75rem; font-weight: 700; padding: 3px 8px; border-radius: 4px;
-      background: #e2e8f0; color: #334155;
+      font-size: 0.75rem; font-weight: 700; padding: 4px 9px; border-radius: 4px;
+      background: #334155; color: #e2e8f0;
     }
     .scenario-box {
-      background: #fff; border-left: 4px solid var(--primary-light);
-      padding: 16px; border-radius: 4px; line-height: 1.65; font-size: 0.98rem;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      background: #1e293b; border-left: 4px solid #38bdf8;
+      padding: 18px; border-radius: 6px; line-height: 1.7; font-size: 0.98rem;
+      color: #e2e8f0;
     }
-    .question-text { font-size: 1.05rem; font-weight: 700; line-height: 1.55; margin-bottom: 18px; }
+    .question-text { font-size: 1.06rem; font-weight: 700; line-height: 1.6; margin-bottom: 18px; color: #f8fafc; }
     .options-list { display: flex; flex-direction: column; gap: 12px; }
     .option-item {
-      display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px;
+      display: flex; align-items: flex-start; gap: 12px; padding: 13px 15px;
       border: 1px solid var(--border); border-radius: 8px; cursor: pointer; transition: 0.12s;
-      line-height: 1.5;
+      line-height: 1.55; background: #0f172a; color: #e2e8f0;
     }
-    .option-item:hover { background: #f1f5f9; border-color: #94a3b8; }
-    .option-item.selected { background: #eff6ff; border-color: var(--primary-light); font-weight: 600; }
-    .option-item input { margin-top: 4px; transform: scale(1.15); }
+    .option-item:hover { background: #273549; border-color: #64748b; }
+    .option-item.selected { background: rgba(2, 132, 199, 0.25); border-color: #38bdf8; color: #fff; font-weight: 600; }
+    .option-item input { margin-top: 4px; transform: scale(1.15); accent-color: #38bdf8; }
 
     .nav-footer {
       display: flex; justify-content: space-between; align-items: center;
@@ -147,13 +153,13 @@
 
     /* Question Navigator Modal */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15,23,42,0.55);
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
       display: none; justify-content: center; align-items: center; padding: 16px; z-index: 50;
     }
     .modal-backdrop.open { display: flex; }
     .modal-box {
-      background: #fff; border-radius: 10px; max-width: 640px; width: 100%;
-      padding: 24px; max-height: 85vh; overflow-y: auto;
+      background: #1e293b; border: 1px solid var(--border); border-radius: 10px; max-width: 640px; width: 100%;
+      padding: 24px; max-height: 85vh; overflow-y: auto; color: var(--text);
     }
     .nav-grid {
       display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
@@ -161,38 +167,38 @@
     }
     .nav-cell {
       padding: 8px 0; text-align: center; border-radius: 6px; border: 1px solid var(--border);
-      font-weight: 700; font-size: 0.85rem; cursor: pointer; background: #fff;
+      font-weight: 700; font-size: 0.85rem; cursor: pointer; background: #0f172a; color: #cbd5e1;
     }
-    .nav-cell.answered { background: #dbeafe; border-color: #3b82f6; color: #1e3a8a; }
-    .nav-cell.flagged { border: 2px solid #f59e0b; background: #fef3c7; }
-    .nav-cell.current { outline: 2px solid var(--primary); }
+    .nav-cell.answered { background: rgba(2, 132, 199, 0.35); border-color: #38bdf8; color: #fff; }
+    .nav-cell.flagged { border: 2px solid #fbbf24; background: rgba(245, 158, 11, 0.25); color: #fde68a; }
+    .nav-cell.current { outline: 2px solid #38bdf8; }
 
     /* Results & Review */
     .score-summary {
       background: var(--card); border: 1px solid var(--border); border-radius: 10px;
       padding: 24px; margin-bottom: 20px;
     }
-    .score-big { font-size: 2.2rem; font-weight: 800; color: var(--primary); }
+    .score-big { font-size: 2.2rem; font-weight: 800; color: #38bdf8; }
     .breakdown-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 16px; }
-    .stat-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+    .stat-box { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
     .review-card {
       background: var(--card); border: 1px solid var(--border); border-radius: 10px;
       padding: 22px; margin-bottom: 18px;
     }
     .review-card.is-correct { border-left: 6px solid var(--correct); }
     .review-card.is-wrong { border-left: 6px solid var(--wrong); }
-    .rev-opt { padding: 10px 12px; border-radius: 6px; margin-top: 8px; font-size: 0.92rem; line-height: 1.5; }
-    .rev-opt.right { background: var(--correct-bg); color: #14532d; border: 1px solid #86efac; }
-    .rev-opt.user-wrong { background: var(--wrong-bg); color: #7f1d1d; border: 1px solid #fca5a5; }
-    .rev-opt.neutral { background: #f8fafc; border: 1px solid #e2e8f0; color: #334155; }
+    .rev-opt { padding: 11px 13px; border-radius: 6px; margin-top: 8px; font-size: 0.92rem; line-height: 1.55; }
+    .rev-opt.right { background: var(--correct-bg); color: #bbf7d0; border: 1px solid #22c55e; }
+    .rev-opt.user-wrong { background: var(--wrong-bg); color: #fecaca; border: 1px solid #ef4444; }
+    .rev-opt.neutral { background: #0f172a; border: 1px solid #334155; color: #cbd5e1; }
     .takeaway-box {
-      margin-top: 14px; background: #fffbeb; border: 1px solid #fcd34d;
-      padding: 14px; border-radius: 8px; font-size: 0.92rem; line-height: 1.55;
+      margin-top: 14px; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.45);
+      padding: 14px; border-radius: 8px; font-size: 0.92rem; line-height: 1.6; color: #fef3c7;
     }
 
     footer {
       text-align: center; padding: 18px; font-size: 0.8rem; color: var(--muted);
-      border-top: 1px solid var(--border); background: #fff; margin-top: 40px;
+      border-top: 1px solid var(--border); background: #020617; margin-top: 40px;
     }
     .hidden { display: none !important; }
   </style>
@@ -216,7 +222,7 @@
   <section id="setupScreen" class="setup-card">
     <div class="status-pill" id="bankStatus">Loading question bank...</div>
     <h2>Configure Your Practice Exam</h2>
-    <p style="color: var(--muted); line-height: 1.5; margin-bottom: 12px;">
+    <p style="color: var(--muted); line-height: 1.6; margin-bottom: 12px;">
       Simulate the computer-based testing environment aligned with the Oregon English Learner II (512) test framework. Filter by domain or difficulty, flag items for review, and inspect detailed rationales for every choice after grading.
     </p>
     <div class="setup-grid">
@@ -328,7 +334,7 @@
       <button class="btn btn-outline" onclick="closeNavigator()">✕ Close</button>
     </div>
     <p style="font-size: 0.85rem; color: var(--muted); margin-top: 6px;">
-      Blue = Answered | Yellow Border = Flagged | White = Unanswered
+      Blue = Answered | Yellow Border = Flagged | Dark = Unanswered
     </p>
     <div class="nav-grid" id="navGrid"></div>
     <button class="btn btn-accent" style="width: 100%;" onclick="closeNavigator(); submitExam();">Submit & Grade Exam</button>
@@ -499,7 +505,6 @@
     flaggedSet = new Set();
     currentIndex = 0;
 
-    // 1.5 minutes per question (150 mins for 100 questions)
     secondsRemaining = Math.max(5, Math.round(activeQuestions.length * 1.5)) * 60;
     startTimer();
 
@@ -652,10 +657,10 @@
     const bGrid = document.getElementById("breakdownGrid");
     bGrid.innerHTML = "";
     Object.entries(domainStats).forEach(([k, v]) => {
-      bGrid.innerHTML += `<div class="stat-box"><strong>${k}</strong><div style="font-size:1.25rem;font-weight:700;margin-top:4px;">${v.right} / ${v.total} (${Math.round(v.right/v.total*100)}%)</div></div>`;
+      bGrid.innerHTML += `<div class="stat-box"><strong>${k}</strong><div style="font-size:1.25rem;font-weight:700;margin-top:4px;color:#f8fafc;">${v.right} / ${v.total} (${Math.round(v.right/v.total*100)}%)</div></div>`;
     });
     Object.entries(diffStats).forEach(([k, v]) => {
-      bGrid.innerHTML += `<div class="stat-box"><strong>Difficulty: ${k}</strong><div style="font-size:1.25rem;font-weight:700;margin-top:4px;">${v.right} / ${v.total} (${Math.round(v.right/v.total*100)}%)</div></div>`;
+      bGrid.innerHTML += `<div class="stat-box"><strong>Difficulty: ${k}</strong><div style="font-size:1.25rem;font-weight:700;margin-top:4px;color:#f8fafc;">${v.right} / ${v.total} (${Math.round(v.right/v.total*100)}%)</div></div>`;
     });
 
     renderReview("ALL");
@@ -702,7 +707,7 @@
           </strong>
         </div>
         <p style="font-size:0.9rem; color:var(--muted); margin-bottom:8px;"><em>Context: ${q.scenario}</em></p>
-        <div style="font-weight:700; margin-bottom:10px;">${idx + 1}. ${q.question}</div>
+        <div style="font-weight:700; margin-bottom:10px; color:#f8fafc;">${idx + 1}. ${q.question}</div>
         ${optsHtml}
         <div class="takeaway-box">
           <strong>Why It Matters (Key Exam Takeaway):</strong> ${q.keyTakeaway || q.correctExplanation}
