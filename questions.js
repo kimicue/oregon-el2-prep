@@ -557,30 +557,6 @@ const EXAM_QUESTIONS = [
       "Wrong: No evidence indicates complete phonological transfer or identical proficiency."
     ],
     keyTakeaway: "Early interlanguage often simplifies grammatical form by omitting unstressed function words and inflections."
-  }
-]
-  [
-  {
-    id: 26,
-    domain: "Domain II: Instruction & Assessment",
-    difficulty: "Easy",
-    scenario: "A teacher explains that WIDA's English language development standards describe language students use to participate in academic content areas.",
-    question: "What is the primary purpose of the WIDA ELD standards?",
-    options: [
-      "To replace grade-level content standards",
-      "To describe the language needed for content learning",
-      "To classify students solely by native language",
-      "To assess only conversational English"
-    ],
-    correctIndex: 1,
-    correctExplanation: "The WIDA ELD standards identify the language practices English learners need to engage successfully in academic disciplines.",
-    wrongExplanations: [
-      "Wrong: ELD standards complement rather than replace content standards.",
-      "Correct: They describe language for academic participation across content areas.",
-      "Wrong: WIDA standards are not organized solely around students' native languages.",
-      "Wrong: WIDA addresses integrated academic language, not only conversation."
-    ],
-    keyTakeaway: "WIDA standards connect language development with academic content."
   },
   {
     id: 26,
@@ -648,7 +624,7 @@ const EXAM_QUESTIONS = [
     ],
     keyTakeaway: "Comprehensible input can be strengthened by visual, verbal, gestural, and experiential modes."
   },
-  {
+  { 
     id: 29,
     domain: "Domain II: Instruction & Assessment",
     difficulty: "Easy",
