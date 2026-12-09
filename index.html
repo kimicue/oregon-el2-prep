@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oregon ELD & ESOL Practice Lab — English Learner II (512) Simulator</title>
+  <style>
+    :root {
+      --primary: #0b3c5d;
+      --primary-light: #1d5d8c;
+      --accent: #d97706;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --correct: #15803d;
+      --correct-bg: #dcfce7;
+      --wrong: #b91c1c;
+      --wrong-bg: #fee2e2;
+      --flag: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* Pearson-style Top Header */
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 4px solid #38bdf8;
+    }
+    .exam-title { font-size: 1.1rem; font-weight: 700; letter-spacing: 0.2px; }
+    .exam-sub { font-size: 0.8rem; color: #bae6fd; margin-top: 2px; }
+    .header-controls { display: flex; align-items: center; gap: 16px; }
+    .timer-box {
+      background: rgba(255,255,255,0.12);
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      font-size: 1rem;
+    }
+    .btn {
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: 0.15s;
+    }
+    .btn-primary { background: var(--primary-light); color: #fff; }
+    .btn-primary:hover { background: #14466b; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { background: #b45309; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--border); }
+    .btn-outline:hover { background: #e2e8f0; }
+    .btn-flag { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+    .btn-flag.active { background: #f59e0b; color: #fff; }
+
+    main { flex: 1; max-width: 1280px; width: 100%; margin: 20px auto; padding: 0 16px; }
+
+    /* Setup Screen */
+    .setup-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 28px;
+      max-width: 720px;
+      margin: 20px auto;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+    .setup-card h2 { color: var(--primary); margin-bottom: 10px; }
+    .setup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0; }
+    .form-group label { display: block; font-size: 0.85rem; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+    .form-group select {
+      width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.95rem;
+    }
+    .status-pill {
+      display: inline-block; background: #e0f2fe; color: #0369a1;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; margin-bottom: 12px;
+    }
+
+    /* Split CBT Workspace */
+    .cbt-bar {
+      background: #e2e8f0;
+      padding: 10px 16px;
+      border-radius: 8px 8px 0 0;
+      border: 1px solid var(--border);
+      border-bottom: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .split-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 0 0 8px 8px;
+      min-height: 460px;
+    }
+    @media (max-width: 850px) {
+      .split-container { grid-template-columns: 1fr; }
+      .setup-grid { grid-template-columns: 1fr; }
+    }
+    .pane-left {
+      padding: 24px;
+      border-right: 1px solid var(--border);
+      background: #f8fafc;
+      overflow-y: auto;
+    }
+    .pane-right { padding: 24px; overflow-y: auto; }
+    .meta-tags { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tag {
+      font-size: 0.75rem; font-weight: 700; padding: 3px 8px; border-radius: 4px;
+      background: #e2e8f0; color: #334155;
+    }
+    .scenario-box {
+      background: #fff; border-left: 4px solid var(--primary-light);
+      padding: 16px; border-radius: 4px; line-height: 1.65; font-size: 0.98rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .question-text { font-size: 1.05rem; font-weight: 700; line-height: 1.55; margin-bottom: 18px; }
+    .options-list { display: flex; flex-direction: column; gap: 12px; }
+    .option-item {
+      display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px;
+      border: 1px solid var(--border); border-radius: 8px; cursor: pointer; transition: 0.12s;
+      line-height: 1.5;
+    }
+    .option-item:hover { background: #f1f5f9; border-color: #94a3b8; }
+    .option-item.selected { background: #eff6ff; border-color: var(--primary-light); font-weight: 600; }
+    .option-item input { margin-top: 4px; transform: scale(1.15); }
+
+    .nav-footer {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 16px; gap: 10px; flex-wrap: wrap;
+    }
+
+    /* Question Navigator Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.55);
+      display: none; justify-content: center; align-items: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff; border-radius: 10px; max-width: 640px; width: 100%;
+      padding: 24px; max-height: 85vh; overflow-y: auto;
+    }
+    .nav-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+      gap: 8px; margin: 16px 0;
+    }
+    .nav-cell {
+      padding: 8px 0; text-align: center; border-radius: 6px; border: 1px solid var(--border);
+      font-weight: 700; font-size: 0.85rem; cursor: pointer; background: #fff;
+    }
+    .nav-cell.answered { background: #dbeafe; border-color: #3b82f6; color: #1e3a8a; }
+    .nav-cell.flagged { border: 2px solid #f59e0b; background: #fef3c7; }
+    .nav-cell.current { outline: 2px solid var(--primary); }
+
+    /* Results & Review */
+    .score-summary {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 24px; margin-bottom: 20px;
+    }
+    .score-big { font-size: 2.2rem; font-weight: 800; color: var(--primary); }
+    .breakdown-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 16px; }
+    .stat-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+    .review-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 22px; margin-bottom: 18px;
+    }
+    .review-card.is-correct { border-left: 6px solid var(--correct); }
+    .review-card.is-wrong { border-left: 6px solid var(--wrong); }
+    .rev-opt { padding: 10px 12px; border-radius: 6px; margin-top: 8px; font-size: 0.92rem; line-height: 1.5; }
+    .rev-opt.right { background: var(--correct-bg); color: #14532d; border: 1px solid #86efac; }
+    .rev-opt.user-wrong { background: var(--wrong-bg); color: #7f1d1d; border: 1px solid #fca5a5; }
+    .rev-opt.neutral { background: #f8fafc; border: 1px solid #e2e8f0; color: #334155; }
+    .takeaway-box {
+      margin-top: 14px; background: #fffbeb; border: 1px solid #fcd34d;
+      padding: 14px; border-radius: 8px; font-size: 0.92rem; line-height: 1.55;
+    }
+
+    footer {
+      text-align: center; padding: 18px; font-size: 0.8rem; color: var(--muted);
+      border-top: 1px solid var(--border); background: #fff; margin-top: 40px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="exam-title">Oregon ELD & ESOL Practice Lab — English Learner II (512)</div>
+    <div class="exam-sub">CBT Practice Simulator & Diagnostic Review</div>
+  </div>
+  <div class="header-controls" id="examHeaderControls">
+    <div class="timer-box" id="timerDisplay">150:00</div>
+    <button class="btn btn-outline" onclick="openNavigator()">Question Grid</button>
+    <button class="btn btn-accent" onclick="submitExam()">End & Grade Exam</button>
+  </div>
+</header>
+
+<main>
+  <!-- 1. Setup Screen -->
+  <section id="setupScreen" class="setup-card">
+    <div class="status-pill" id="bankStatus">Loading question bank...</div>
+    <h2>Configure Your Practice Exam</h2>
+    <p style="color: var(--muted); line-height: 1.5; margin-bottom: 12px;">
+      Simulate the computer-based testing environment aligned with the Oregon English Learner II (512) test framework. Filter by domain or difficulty, flag items for review, and inspect detailed rationales for every choice after grading.
+    </p>
+    <div class="setup-grid">
+      <div class="form-group">
+        <label for="domainFilter">Content Domain</label>
+        <select id="domainFilter">
+          <option value="ALL">All Domains (Full Blueprint)</option>
+          <option value="Domain I">Domain I: Foundations of Language & Acquisition</option>
+          <option value="Domain II">Domain II: Instruction & Assessment</option>
+          <option value="Domain III">Domain III: Cultural & Professional Contexts</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="difficultyFilter">Difficulty Level</label>
+        <select id="difficultyFilter">
+          <option value="ALL">All Difficulty Levels</option>
+          <option value="Easy">Easy (Foundational Concepts)</option>
+          <option value="Medium">Medium (Classroom Application)</option>
+          <option value="Hard">Hard (Complex Scenarios & Legal/Linguistic Nuance)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="countSelect">Number of Questions</label>
+        <select id="countSelect">
+          <option value="5">5 Questions (Quick Warm-up)</option>
+          <option value="25">25 Questions (Mini Quiz — 38 mins)</option>
+          <option value="50">50 Questions (Half Exam — 75 mins)</option>
+          <option value="100" selected>100 Questions (Full Simulation — 150 mins)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="orderSelect">Question Order</label>
+        <select id="orderSelect">
+          <option value="sequential">Sequential Order</option>
+          <option value="random">Randomized Order</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn btn-primary" style="width: 100%; padding: 14px; font-size: 1rem;" onclick="startExam()">
+      Start Practice Exam
+    </button>
+  </section>
+
+  <!-- 2. Active CBT Exam Screen -->
+  <section id="examScreen" class="hidden">
+    <div class="cbt-bar">
+      <div>
+        <strong id="progressLabel">Question 1 of 100</strong>
+        <span style="color: var(--muted); font-size: 0.85rem; margin-left: 10px;" id="answeredCountLabel">Answered: 0</span>
+      </div>
+      <button class="btn btn-flag" id="flagBtn" onclick="toggleFlag()">⚑ Flag for Review</button>
+    </div>
+
+    <div class="split-container">
+      <div class="pane-left">
+        <div class="meta-tags">
+          <span class="tag" id="qDomainTag">Domain I</span>
+          <span class="tag" id="qDiffTag">Medium</span>
+        </div>
+        <h4 style="font-size: 0.85rem; text-transform: uppercase; color: var(--muted); margin-bottom: 8px;">Classroom Context / Linguistic Sample</h4>
+        <div class="scenario-box" id="scenarioText"></div>
+      </div>
+
+      <div class="pane-right">
+        <div class="question-text" id="questionText"></div>
+        <div class="options-list" id="optionsContainer"></div>
+      </div>
+    </div>
+
+    <div class="nav-footer">
+      <button class="btn btn-outline" id="prevBtn" onclick="navigate(-1)">← Previous</button>
+      <div style="display: flex; gap: 10px;">
+        <button class="btn btn-outline" onclick="openNavigator()">Review Grid</button>
+        <button class="btn btn-primary" id="nextBtn" onclick="navigate(1)">Next →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Results & Detailed Review Screen -->
+  <section id="resultScreen" class="hidden">
+    <div class="score-summary">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+        <div>
+          <div style="font-size: 0.9rem; font-weight: 700; color: var(--muted);">DIAGNOSTIC SCORE REPORT</div>
+          <div class="score-big" id="finalScoreText">0 / 0 (0%)</div>
+          <div id="passEstimateText" style="margin-top: 4px; font-weight: 600;"></div>
+        </div>
+        <button class="btn btn-primary" onclick="resetToSetup()">Take Another Practice Test</button>
+      </div>
+      <div class="breakdown-grid" id="breakdownGrid"></div>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+      <h3>Question-by-Question Rationales</h3>
+      <div>
+        <button class="btn btn-outline" onclick="renderReview('ALL')">Show All</button>
+        <button class="btn btn-outline" onclick="renderReview('WRONG')">Incorrect Only</button>
+      </div>
+    </div>
+    <div id="reviewList"></div>
+  </section>
+</main>
+
+<!-- Question Navigator Modal -->
+<div class="modal-backdrop" id="navModal" onclick="if(event.target===this) closeNavigator()">
+  <div class="modal-box">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <h3>Question Navigator</h3>
+      <button class="btn btn-outline" onclick="closeNavigator()">✕ Close</button>
+    </div>
+    <p style="font-size: 0.85rem; color: var(--muted); margin-top: 6px;">
+      Blue = Answered | Yellow Border = Flagged | White = Unanswered
+    </p>
+    <div class="nav-grid" id="navGrid"></div>
+    <button class="btn btn-accent" style="width: 100%;" onclick="closeNavigator(); submitExam();">Submit & Grade Exam</button>
+  </div>
+</div>
+
+<footer>
+  <strong>Disclaimer:</strong> This is an independent, unofficial study tool aligned with the public English Learner II (512) test framework. Not affiliated with or endorsed by Pearson Education, NES, or the Oregon Teacher Standards and Practices Commission (TSPC).
+</footer>
+
+<!-- External 100-Question Bank -->
+<script src="questions.js"></script>
+
+<script>
+  const FALLBACK_QUESTIONS = [
+    {
+      id: 1,
+      domain: "Domain I: Foundations of Language",
+      difficulty: "Easy",
+      scenario: "A seventh-grade English learner from a Spanish-speaking background writes in a science journal: 'The plants growed faster under the lamp blue.'",
+      question: "The student's use of 'growed' instead of 'grew' best illustrates which linguistic process?",
+      options: [
+        "Negative phonological transfer from Spanish verb endings",
+        "Developmental overgeneralization of regular past-tense morphology",
+        "Code-switching between academic and social registers",
+        "Fossilization of an interlanguage syntactic structure"
+      ],
+      correctIndex: 1,
+      correctExplanation: "Applying the regular past-tense morpheme '-ed' to an irregular verb ('grow' -> 'growed') is classic developmental overgeneralization, showing the learner has internalized a productive English morphological rule.",
+      wrongExplanations: [
+        "Spanish does not use '-ed' for past tense; this error stems from English rule application rather than Spanish phonology.",
+        "Correct: Overgeneralization is a normal, positive sign of rule acquisition in both L1 and L2 development.",
+        "Code-switching involves alternating between two languages, whereas 'growed' is an English developmental form.",
+        "Fossilization refers to permanent cessation of progress despite instruction, which cannot be concluded from a single developmental error."
+      ],
+      keyTakeaway: "Overgeneralization ('goed', 'growed', 'mouses') indicates active hypothesis testing of English morphology, not L1 interference."
+    },
+    {
+      id: 2,
+      domain: "Domain I: Foundations of Language",
+      difficulty: "Medium",
+      scenario: "A newcomer student converses fluently with peers on the soccer field after 8 months in the U.S., yet struggles to comprehend a 6th-grade social studies passage about constitutional checks and balances.",
+      question: "According to Jim Cummins's framework, this discrepancy primarily reflects the difference between:",
+      options: [
+        "Affective filter and monitor hypothesis",
+        "Basic Interpersonal Communicative Skills (BICS) and Cognitive Academic Language Proficiency (CALP)",
+        "Phonemic awareness and morphological decoding",
+        "Input hypothesis and natural order hypothesis"
+      ],
+      correctIndex: 1,
+      correctExplanation: "BICS (context-embedded social language) typically develops within 1–3 years, whereas CALP (context-reduced, cognitively demanding academic language) requires 5–7+ years.",
+      wrongExplanations: [
+        "Affective filter and monitor are Stephen Krashen's hypotheses regarding emotional barriers and self-editing.",
+        "Correct: Educators must not mistake strong social fluency (BICS) for readiness to handle grade-level academic text without scaffolding (CALP).",
+        "The scenario describes discourse-level academic comprehension rather than early decoding skills.",
+        "Krashen's hypotheses explain how language is acquired, not the social vs. academic proficiency gap."
+      ],
+      keyTakeaway: "Social fluency (BICS) develops much faster than academic language proficiency (CALP); students fluent on the playground still need academic scaffolding."
+    },
+    {
+      id: 3,
+      domain: "Domain II: Instruction & Assessment",
+      difficulty: "Medium",
+      scenario: "During a sheltered middle school math lesson on proportional reasoning, an ELD specialist pre-teaches key terms ('ratio', 'rate', 'equivalent') using visual bar models and bilingual cognates before students solve word problems in pairs.",
+      question: "This instructional sequence primarily supports English learners by:",
+      options: [
+        "Lowering the cognitive rigor of grade-level mathematics standards",
+        "Providing comprehensible input and scaffolding academic vocabulary prior to complex tasks",
+        "Eliminating the need for formative assessment during pair work",
+        "Prioritizing grammatical accuracy over mathematical conceptual understanding"
+      ],
+      correctIndex: 1,
+      correctExplanation: "Pre-teaching tiered academic vocabulary with visual representations (bar models) and L1 cognates makes content comprehensible (Krashen's i+1 / SIOP) while keeping grade-level math rigor intact.",
+      wrongExplanations: [
+        "Effective scaffolding maintains high cognitive rigor while providing temporary linguistic supports.",
+        "Correct: Visuals + cognates + pre-teaching are core Sheltered Instruction (SIOP) strategies.",
+        "Pair work provides an ideal opportunity for ongoing formative assessment.",
+        "Sheltered instruction focuses on meaning and content mastery supported by language scaffolds, not isolated grammar drills."
+      ],
+      keyTakeaway: "Scaffolding never waters down content standards; it builds linguistic bridges (visuals, cognates, sentence frames) so ELs can access grade-level rigor."
+    },
+    {
+      id: 4,
+      domain: "Domain II: Instruction & Assessment",
+      difficulty: "Hard",
+      scenario: "A school team administers an English-only standardized reading comprehension test containing idioms such as 'barking up the wrong tree' and 'hit the nail on the head' to a newly arrived 5th-grade EL.",
+      question: "Using this score to place the student in a special education program would violate best assessment practices primarily because the test lacks:",
+      options: [
+        "Inter-rater reliability across proctors",
+        "Construct validity due to cultural and linguistic bias",
+        "Criterion-referenced cut scores",
+        "Test-retest stability over a two-week interval"
+      ],
+      correctIndex: 1,
+      correctExplanation: "When a test intended to measure reading disability instead measures unfamiliar cultural idioms and English proficiency, its construct validity is compromised by linguistic/cultural bias.",
+      wrongExplanations: [
+        "Inter-rater reliability concerns consistency between human scorers, not idiom bias in a standardized test.",
+        "Correct: Construct validity requires that a test measure what it claims to measure rather than unrelated language/cultural background.",
+        "Criterion-referenced scores compare performance to a standard, which does not solve biased test items.",
+        "Test-retest stability measures consistency over time, not whether the test unfairly penalizes ELs."
+      ],
+      keyTakeaway: "Never confuse second-language acquisition with a learning disability; assessments laden with cultural idioms lack construct validity for ELs."
+    },
+    {
+      id: 5,
+      domain: "Domain III: Cultural & Professional Contexts",
+      difficulty: "Hard",
+      scenario: "A school district enrolls 35 Spanish-speaking English learners at an elementary school but provides neither trained ELD teachers nor modified instructional materials, placing all students in mainstream classes with an 'English-only sink-or-swim' approach.",
+      question: "Under federal law established by Lau v. Nichols (1974) and Castañeda v. Pickard (1981), the district's practice is unlawful because districts must:",
+      options: [
+        "Provide instruction exclusively in the students' primary language until high school",
+        "Take affirmative steps to overcome language barriers using a research-based, adequately resourced, and evaluated program",
+        "Exempt English learners from all state academic content assessments",
+        "Require parents to sign waivers before students receive any English language support"
+      ],
+      correctIndex: 1,
+      correctExplanation: "Lau v. Nichols established that identical treatment ('sink-or-swim') is not equal educational opportunity, and Castañeda v. Pickard set the 3-prong test: sound theory, adequate resources/personnel, and ongoing evaluation.",
+      wrongExplanations: [
+        "Federal law requires effective language support, not mandatory L1-only instruction through high school.",
+        "Correct: Affirmative, research-based, properly staffed, and evaluated ELD services are legally required.",
+        "Under ESSA, ELs participate in state assessments (with appropriate accommodations and a 1-year reading exemption option for newcomers).",
+        "Districts have an affirmative legal obligation to serve identified ELs; waivers only apply if parents explicitly opt out of specialized services."
+      ],
+      keyTakeaway: "Lau v. Nichols bans 'sink-or-swim' instruction; Castañeda v. Pickard requires (1) sound theory, (2) adequate resources/staff, and (3) proven effectiveness."
+    }
+  ];
+
+  const QUESTION_BANK = (typeof EXAM_QUESTIONS !== "undefined" && Array.isArray(EXAM_QUESTIONS) && EXAM_QUESTIONS.length > 0)
+    ? EXAM_QUESTIONS
+    : FALLBACK_QUESTIONS;
+
+  let activeQuestions = [];
+  let userAnswers = {};
+  let flaggedSet = new Set();
+  let currentIndex = 0;
+  let timerInterval = null;
+  let secondsRemaining = 150 * 60;
+
+  document.getElementById("bankStatus").textContent =
+    `Question Bank Ready: ${QUESTION_BANK.length} question(s) loaded` +
+    (QUESTION_BANK === FALLBACK_QUESTIONS ? " (Sample Mode — add questions.js for 100 items)" : "");
+
+  document.getElementById("examHeaderControls").classList.add("hidden");
+
+  function startExam() {
+    const dom = document.getElementById("domainFilter").value;
+    const diff = document.getElementById("difficultyFilter").value;
+    const count = parseInt(document.getElementById("countSelect").value, 10);
+    const order = document.getElementById("orderSelect").value;
+
+    let pool = QUESTION_BANK.filter(q => {
+      const domOk = dom === "ALL" || q.domain.startsWith(dom);
+      const diffOk = diff === "ALL" || q.difficulty === diff;
+      return domOk && diffOk;
+    });
+
+    if (pool.length === 0) {
+      alert("No questions match the selected filters. Resetting to All Domains & Difficulties.");
+      pool = [...QUESTION_BANK];
+    }
+
+    if (order === "random") {
+      pool = pool.sort(() => Math.random() - 0.5);
+    }
+
+    activeQuestions = pool.slice(0, Math.min(count, pool.length));
+    userAnswers = {};
+    flaggedSet = new Set();
+    currentIndex = 0;
+
+    // 1.5 minutes per question (150 mins for 100 questions)
+    secondsRemaining = Math.max(5, Math.round(activeQuestions.length * 1.5)) * 60;
+    startTimer();
+
+    document.getElementById("setupScreen").classList.add("hidden");
+    document.getElementById("resultScreen").classList.add("hidden");
+    document.getElementById("examScreen").classList.remove("hidden");
+    document.getElementById("examHeaderControls").classList.remove("hidden");
+
+    renderQuestion();
+  }
+
+  function startTimer() {
+    clearInterval(timerInterval);
+    updateTimerDisplay();
+    timerInterval = setInterval(() => {
+      secondsRemaining--;
+      updateTimerDisplay();
+      if (secondsRemaining <= 0) {
+        clearInterval(timerInterval);
+        alert("Time has expired. Your exam will now be graded.");
+        submitExam(true);
+      }
+    }, 1000);
+  }
+
+  function updateTimerDisplay() {
+    const mins = Math.floor(secondsRemaining / 60);
+    const secs = secondsRemaining % 60;
+    document.getElementById("timerDisplay").textContent =
+      `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  }
+
+  function renderQuestion() {
+    const q = activeQuestions[currentIndex];
+    document.getElementById("progressLabel").textContent = `Question ${currentIndex + 1} of ${activeQuestions.length}`;
+    document.getElementById("answeredCountLabel").textContent = `Answered: ${Object.keys(userAnswers).length} / ${activeQuestions.length}`;
+    document.getElementById("qDomainTag").textContent = q.domain;
+    document.getElementById("qDiffTag").textContent = `Difficulty: ${q.difficulty}`;
+    document.getElementById("scenarioText").textContent = q.scenario;
+    document.getElementById("questionText").textContent = `${currentIndex + 1}. ${q.question}`;
+
+    const flagBtn = document.getElementById("flagBtn");
+    if (flaggedSet.has(currentIndex)) {
+      flagBtn.classList.add("active");
+      flagBtn.textContent = "⚑ Flagged";
+    } else {
+      flagBtn.classList.remove("active");
+      flagBtn.textContent = "⚑ Flag for Review";
+    }
+
+    const letters = ["A", "B", "C", "D"];
+    const container = document.getElementById("optionsContainer");
+    container.innerHTML = "";
+
+    q.options.forEach((optText, idx) => {
+      const isSelected = userAnswers[currentIndex] === idx;
+      const label = document.createElement("label");
+      label.className = "option-item" + (isSelected ? " selected" : "");
+      label.innerHTML = `
+        <input type="radio" name="qopt" ${isSelected ? "checked" : ""} />
+        <div><strong>${letters[idx]}.</strong> ${optText}</div>
+      `;
+      label.onclick = () => {
+        userAnswers[currentIndex] = idx;
+        renderQuestion();
+      };
+      container.appendChild(label);
+    });
+
+    document.getElementById("prevBtn").disabled = currentIndex === 0;
+    document.getElementById("nextBtn").textContent =
+      currentIndex === activeQuestions.length - 1 ? "Finish & Review →" : "Next →";
+  }
+
+  function navigate(step) {
+    if (currentIndex + step >= activeQuestions.length) {
+      openNavigator();
+      return;
+    }
+    currentIndex = Math.max(0, Math.min(activeQuestions.length - 1, currentIndex + step));
+    renderQuestion();
+  }
+
+  function toggleFlag() {
+    if (flaggedSet.has(currentIndex)) flaggedSet.delete(currentIndex);
+    else flaggedSet.add(currentIndex);
+    renderQuestion();
+  }
+
+  function openNavigator() {
+    const grid = document.getElementById("navGrid");
+    grid.innerHTML = "";
+    activeQuestions.forEach((_, idx) => {
+      const cell = document.createElement("div");
+      cell.className = "nav-cell";
+      if (userAnswers[idx] !== undefined) cell.classList.add("answered");
+      if (flaggedSet.has(idx)) cell.classList.add("flagged");
+      if (idx === currentIndex) cell.classList.add("current");
+      cell.textContent = idx + 1;
+      cell.onclick = () => {
+        currentIndex = idx;
+        closeNavigator();
+        renderQuestion();
+      };
+      grid.appendChild(cell);
+    });
+    document.getElementById("navModal").classList.add("open");
+  }
+
+  function closeNavigator() {
+    document.getElementById("navModal").classList.remove("open");
+  }
+
+  function submitExam(force = false) {
+    const unanswered = activeQuestions.length - Object.keys(userAnswers).length;
+    if (!force && unanswered > 0) {
+      if (!confirm(`You still have ${unanswered} unanswered question(s). Submit and grade now?`)) return;
+    }
+    clearInterval(timerInterval);
+    document.getElementById("examScreen").classList.add("hidden");
+    document.getElementById("examHeaderControls").classList.add("hidden");
+    document.getElementById("resultScreen").classList.remove("hidden");
+
+    let correctCount = 0;
+    const domainStats = {};
+    const diffStats = {};
+
+    activeQuestions.forEach((q, idx) => {
+      const isRight = userAnswers[idx] === q.correctIndex;
+      if (isRight) correctCount++;
+
+      const dKey = q.domain.split(":")[0];
+      domainStats[dKey] = domainStats[dKey] || { right: 0, total: 0 };
+      domainStats[dKey].total++;
+      if (isRight) domainStats[dKey].right++;
+
+      diffStats[q.difficulty] = diffStats[q.difficulty] || { right: 0, total: 0 };
+      diffStats[q.difficulty].total++;
+      if (isRight) diffStats[q.difficulty].right++;
+    });
+
+    const pct = Math.round((correctCount / activeQuestions.length) * 100);
+    document.getElementById("finalScoreText").textContent = `${correctCount} / ${activeQuestions.length} (${pct}%)`;
+    document.getElementById("passEstimateText").textContent =
+      pct >= 75
+        ? "Status: Strong Readiness (Target benchmark ≥ 75%)"
+        : "Status: Additional Review Recommended (Target benchmark ≥ 75%)";
+    document.getElementById("passEstimateText").style.color = pct >= 75 ? "var(--correct)" : "var(--accent)";
+
+    const bGrid = document.getElementById("breakdownGrid");
+    bGrid.innerHTML = "";
+    Object.entries(domainStats).forEach(([k, v]) => {
+      bGrid.innerHTML += `<div class="stat-box"><strong>${k}</strong><div style="font-size:1.25rem;font-weight:700;margin-top:4px;">${v.right} / ${v.total} (${Math.round(v.right/v.total*100)}%)</div></div>`;
+    });
+    Object.entries(diffStats).forEach(([k, v]) => {
+      bGrid.innerHTML += `<div class="stat-box"><strong>Difficulty: ${k}</strong><div style="font-size:1.25rem;font-weight:700;margin-top:4px;">${v.right} / ${v.total} (${Math.round(v.right/v.total*100)}%)</div></div>`;
+    });
+
+    renderReview("ALL");
+  }
+
+  function renderReview(mode) {
+    const list = document.getElementById("reviewList");
+    list.innerHTML = "";
+    const letters = ["A", "B", "C", "D"];
+
+    activeQuestions.forEach((q, idx) => {
+      const userChoice = userAnswers[idx];
+      const isCorrect = userChoice === q.correctIndex;
+      if (mode === "WRONG" && isCorrect) return;
+
+      const card = document.createElement("div");
+      card.className = "review-card " + (isCorrect ? "is-correct" : "is-wrong");
+
+      let optsHtml = "";
+      q.options.forEach((opt, oIdx) => {
+        let cls = "neutral";
+        let badge = "";
+        if (oIdx === q.correctIndex) {
+          cls = "right";
+          badge = " ✓ [Correct Answer]";
+        } else if (oIdx === userChoice && !isCorrect) {
+          cls = "user-wrong";
+          badge = " ✗ [Your Selection]";
+        }
+        const rationale = (q.wrongExplanations && q.wrongExplanations[oIdx]) ? q.wrongExplanations[oIdx] : "";
+        optsHtml += `
+          <div class="rev-opt ${cls}">
+            <strong>${letters[oIdx]}. ${opt}${badge}</strong>
+            <div style="margin-top:4px; font-size:0.86rem;">${rationale}</div>
+          </div>
+        `;
+      });
+
+      card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+          <span class="tag">${q.domain} • ${q.difficulty}</span>
+          <strong style="color:${isCorrect ? 'var(--correct)' : 'var(--wrong)'};">
+            ${isCorrect ? "CORRECT" : (userChoice === undefined ? "UNANSWERED" : "INCORRECT")}
+          </strong>
+        </div>
+        <p style="font-size:0.9rem; color:var(--muted); margin-bottom:8px;"><em>Context: ${q.scenario}</em></p>
+        <div style="font-weight:700; margin-bottom:10px;">${idx + 1}. ${q.question}</div>
+        ${optsHtml}
+        <div class="takeaway-box">
+          <strong>Why It Matters (Key Exam Takeaway):</strong> ${q.keyTakeaway || q.correctExplanation}
+        </div>
+      `;
+      list.appendChild(card);
+    });
+  }
+
+  function resetToSetup() {
+    document.getElementById("resultScreen").classList.add("hidden");
+    document.getElementById("setupScreen").classList.remove("hidden");
+  }
+</script>
+</body>
+</html>
