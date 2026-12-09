@@ -1107,9 +1107,7 @@ const EXAM_QUESTIONS = [
       "Wrong: The lesson retains academic disciplinary tasks."
     ],
     keyTakeaway: "Effective scaffolding preserves cognitive demand while making language and process accessible."
-  }
-]
-  [
+  },
   {
     id: 51,
     domain: "Domain II: Instruction & Assessment",
@@ -1661,9 +1659,7 @@ const EXAM_QUESTIONS = [
       "Wrong: Extra time generally improves access rather than invalidating the target."
     ],
     keyTakeaway: "Assessment validity requires alignment among task demands, student opportunity, rubric criteria, and the intended construct."
-  }
-]
-  [
+  },
   {
     id: 76,
     domain: "Domain III: Cultural & Professional Contexts",
