@@ -2239,5 +2239,4 @@ const EXAM_QUESTIONS = [
     ],
     keyTakeaway: "Program evaluation should combine implementation, student outcome, and stakeholder evidence."
   }
-]
 ];
