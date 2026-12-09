@@ -1,5 +1,4 @@
 const EXAM_QUESTIONS = [
-  [
   {
     id: 1,
     domain: "Domain I: Foundations of Language",
